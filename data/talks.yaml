@@ -4,6 +4,17 @@
 # highlighted: optional boolean (default false), bold+dotted-underline type on site and bold type in PDF CV
 
 talks:
+  - title: "What Is Your Scheduler Really Doing?"
+    venue: "OpenInfra Day North America 2026"
+    location: "Chicago, US"
+    type: "Talk"
+    year: 2026
+    month_num: 11
+    selected: false
+    links:
+      - label: "Program"
+        url: "https://openinfra-day-northamerica-2026.sessionize.com/session/1302730"
+
   - title: "Reducing Cloud Environmental Impact is Teamwork"
     venue: "DevOpsSustain (FSE workshop)"
     location: "Concordia University, Canada"
