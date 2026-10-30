@@ -30,6 +30,14 @@ entries:
   - domain: "journal"
     role_type: "Reviewer"
     role_group: "reviewer"
+    venue: "IEEE Transactions on Computers"
+    year: 2026
+    month_num: 10
+    selected: false
+
+  - domain: "journal"
+    role_type: "Reviewer"
+    role_group: "reviewer"
     venue: "Journal of Visualized Experiments (JoVE)"
     year: 2026
     month_num: 9
