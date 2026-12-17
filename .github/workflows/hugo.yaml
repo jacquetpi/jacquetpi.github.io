@@ -42,7 +42,7 @@ jobs:
         with:
           root_file: cv.tex
           working_directory: latex
-          args: "-pdf -bibtex -interaction=nonstopmode"
+          args: "-lualatex -interaction=nonstopmode"
 
       - name: Deploy CV assets to public
         run: |

@@ -11,6 +11,13 @@
 # - month_num:    optional month number (1-12), used for RSS/timeline dating
 
 awards:
+  - title: "MITACS Accelerate Research Grant"
+    venue: "ÉTS Montréal"
+    program: "MITACS Accelerate program"
+    program_url: "https://www.mitacs.ca/our-programs/accelerate/"
+    description: "Competitive excellence grant (CAD 70k) awarded on the strength of a research proposal I designed and wrote"
+    year: 2027
+
   - title: "Early Career grant"
     venue: "SC 2026"
     url: "https://sc26.supercomputing.org/program/early-career/"
@@ -25,11 +32,11 @@ awards:
     year: 2026
     month_num: 3
 
-  - title: "24-month scholarship"
+  - title: "MITACS Elevate Research Grant"
     venue: "ÉTS Montréal"
     program: "MITACS Elevate program"
     program_url: "https://www.mitacs.ca/our-programs/elevate/"
-    description: "awarded after an application to an excellence fellowship"
+    description: "Competitive excellence fellowship (CAD 120k over 2 years) awarded for a research proposal I authored and led"
     year: 2024
 
   - title: "Best Contribution Award"

@@ -16,6 +16,9 @@
 {{- $desc = $desc | plainify | truncate 200 -}}
 <meta name="description" content="{{ $desc }}">
 <meta name="author" content="Pierre Jacquet">
+{{- if .Params.noindex }}
+<meta name="robots" content="noindex, nofollow">
+{{- end }}
 {{ range .AlternativeOutputFormats }}
 <link rel="alternate" type="{{ .MediaType.Type }}" href="{{ .Permalink }}" title="{{ $.Site.Title }} (RSS)">
 {{ end }}

@@ -1,0 +1,15 @@
+{{- /* World map of data/travel.yaml: visited countries (inferred from the places' coordinates)
+       and a dot per place. Usage: {{< travel-map >}} */ -}}
+{{- $places := slice -}}
+{{- range hugo.Data.travel.places | default slice -}}
+  {{- $places = $places | append (dict "name" .name "lat" (index .coords 0) "lon" (index .coords 1) "date" (.date | default "") "description" (.description | default .note | default "") "type" (cond (in (slice "work" "lived") .type) .type "personal")) -}}
+{{- end -}}
+<p id="travel-summary" class="theme-grey">JavaScript is required to display the map.</p>
+<div id="travel-map"></div>
+<p class="travel-legend"><span class="travel-swatch travel-work"></span> Work <span class="travel-swatch travel-lived"></span> Lived here <span class="travel-swatch travel-personal"></span> Personal</p>
+<p id="travel-countries"></p>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<script>window.TRAVEL_PLACES = {{ $places | jsonify | safeJS }};</script>
+<script src="/resources/script/travel.js" defer></script>

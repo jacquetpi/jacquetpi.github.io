@@ -1,4 +1,4 @@
-# Time ranges ("eras") displayed as parallel dashed vertical lines on /timeline.
+# Time ranges ("eras") displayed as parallel dashed vertical lines on /blog/timeline/.
 # Each range is drawn in its own lane (one color per range) to the left of the
 # central timeline. Hovering / clicking a range line reveals the "detail" text.
 #

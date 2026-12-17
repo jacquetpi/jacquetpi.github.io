@@ -169,126 +169,63 @@ def test_generate_bib_thesis_type_masters():
     assert "@mastersthesis{ms" in bib
 
 
-# --- generate_service_section: typed entries and formatting ---
+# --- generate_service_section: three dated groups ---
 
 
-def test_generate_service_sub_reviewing():
-    """Typed sub-reviewing entries are listed without legacy star legend."""
-    service = {
-        "entries": [
-            {"domain": "journal", "role_type": "Reviewer", "role_group": "reviewer", "venue": "Journal A"},
-            {
-                "domain": "journal/conference",
-                "role_type": "Sub-reviewer",
-                "role_group": "sub_reviewer",
-                "venue": "IEEE Internet Computing",
-                "sub_reviewing": True,
-            },
-        ]
-    }
+def test_generate_service_groups_in_order():
+    service = {"entries": [
+        {"domain": "organization", "role_type": "Volunteer", "role_group": "volunteer", "venue": "IEEE ICC",
+         "year": 2025, "note": "guide, session chair"},
+        {"domain": "journal", "role_type": "Reviewer", "role_group": "reviewer", "venue": "Journal A", "year": 2026},
+        {"domain": "conference", "role_type": "PC Member", "role_group": "pc_member", "venue": "Conf", "year": 2026},
+    ]}
     out = gen.generate_service_section(service)
-    assert "Journal - Reviewer" in out
-    assert "Journal - Sub-reviewer" in out
-    assert "Journal A" in out
-    assert "IEEE Internet Computing" in out
-    assert "~*" not in out
-    assert "* Sub-reviewing" not in out
+    assert out.index("\\cvgroup{Committees}") < out.index("\\cvgroup{Reviewing}") < out.index("\\cvgroup{Organization}")
+    assert "\\item[2026] PC Member, Conf" in out
+    assert "\\item[2026] Journal reviewer, Journal A" in out
+    assert "\\item[2025] Guide, session chair, IEEE ICC" in out
 
 
-def test_generate_service_conference_reviewer_group():
-    """Conference reviewer entries appear in Conference - Reviewer."""
-    service = {
-        "entries": [
-            {"domain": "conference", "role_type": "Reviewer", "role_group": "reviewer", "venue": "GreenNet Workshop", "year": 2025},
-        ]
-    }
+def test_generate_service_reviewer_kinds():
+    service = {"entries": [
+        {"domain": "conference", "role_type": "Reviewer", "role_group": "reviewer", "venue": "GreenNet Workshop", "year": 2025},
+        {"domain": "journal/conference", "role_type": "Sub-reviewer", "role_group": "sub_reviewer",
+         "venue": "IEEE Internet Computing", "year": 2024, "sub_reviewing": True},
+    ]}
     out = gen.generate_service_section(service)
-    assert "Conference - Reviewer" in out
-    assert "GreenNet Workshop 2025" in out
-    assert "Journal - Reviewer" not in out
+    assert "\\item[2025] Conference reviewer, GreenNet Workshop" in out
+    assert "\\item[2024] Sub-reviewer, IEEE Internet Computing" in out
+    assert "Committees" not in out
 
 
-def test_generate_service_organization_group():
-    """Organization entries are rendered when present."""
-    service = {
-        "entries": [
-            {
-                "domain": "organization",
-                "role_type": "Volunteer",
-                "role_group": "volunteer",
-                "venue": "IEEE ICC",
-                "year": 2025,
-            }
-        ]
-    }
+def test_generate_service_sorted_most_recent_first_stable():
+    service = {"entries": [
+        {"domain": "journal", "role_group": "reviewer", "venue": "Old", "year": 2023},
+        {"domain": "journal", "role_group": "reviewer", "venue": "NewA", "year": 2026},
+        {"domain": "journal", "role_group": "reviewer", "venue": "NewB", "year": 2026},
+    ]}
     out = gen.generate_service_section(service)
-    assert "Organization" in out
-    assert "IEEE ICC 2025" in out
+    assert out.index("NewA") < out.index("NewB") < out.index("Old")
 
 
-def test_generate_service_note_after_only_when_sub_reviewing():
-    """No legacy sub-reviewing legend is rendered."""
-    service = {
-        "entries": [
-            {"domain": "journal/conference", "role_type": "Sub-reviewer", "role_group": "sub_reviewer", "venue": "Journal X"},
-        ]
-    }
+def test_generate_service_years_list_link_note_and_prefix():
+    service = {"entries": [
+        {"domain": "conference", "role_type": "General Chair", "role_group": "general_chair", "role_prefix": "Web Chair",
+         "venue": "INFRASTRUCTURE", "note": "Workshop", "url": "https://x.example", "years": [2025, 2027]},
+    ]}
     out = gen.generate_service_section(service)
-    assert "* Sub-reviewing" not in out
+    assert "\\item[2027] Web Chair, \\href{https://x.example}{INFRASTRUCTURE} (Workshop) (also 2025)" in out
 
 
-def test_generate_service_no_whitespace_hack_needed():
-    """Service formatting is deterministic without relying on trailing spaces."""
-    service = {
-        "entries": [
-            {
-                "domain": "conference",
-                "role_type": "PC Member",
-                "role_group": "pc_member",
-                "venue": "IEEE Cluster",
-                "url": "https://cluster.example",
-                "note": "  Workshop  ",
-                "years": [2025, 2026],
-            }
-        ]
-    }
+def test_generate_service_role_type_legacy_group():
+    """role_group may be omitted: it falls back to a normalized role_type."""
+    service = {"entries": [{"domain": "conference", "role_type": "PC Member", "venue": "V", "year": 2025}]}
     out = gen.generate_service_section(service)
-    assert "\\href{https://cluster.example}{IEEE Cluster (Workshop) 2025, 2026}" in out
+    assert "\\item[2025] PC Member, V" in out
 
 
-def test_generate_service_entry_role_prefix_is_explicit():
-    service = {
-        "entries": [
-            {
-                "domain": "conference",
-                "role_type": "General Chair",
-                "role_group": "general_chair",
-                "role_prefix": "Web Chair",
-                "venue": "INFRASTRUCTURE",
-                "year": 2026,
-            }
-        ]
-    }
-    out = gen.generate_service_section(service)
-    assert "Conference - General Chair" in out
-    assert "Web Chair: INFRASTRUCTURE 2026" in out
-
-
-def test_generate_service_custom_role_type_with_explicit_group_renders():
-    service = {
-        "entries": [
-            {
-                "domain": "conference",
-                "role_type": "Mentor",
-                "role_group": "reviewer",
-                "venue": "Community Event",
-                "year": 2025,
-            }
-        ]
-    }
-    out = gen.generate_service_section(service)
-    assert "Conference - Reviewer" in out
-    assert "Community Event 2025" in out
+def test_generate_service_empty():
+    assert gen.generate_service_section({"entries": []}) == ""
 
 
 # --- generate_talks_section: location as-is ---
@@ -436,7 +373,7 @@ def test_generate_awards_basic_with_url_and_description():
         ]
     }
     out = gen.generate_awards_section(awards_data)
-    assert out == "Travel grant, \\href{https://2026.eurosys.org/grants.html}{EuroSys 2026} — awarded to present on main track\\\\"
+    assert out == "    \\item \\textbf{Travel grant}, \\href{https://2026.eurosys.org/grants.html}{EuroSys 2026} — awarded to present on main track"
 
 
 def test_generate_awards_display_year_suffix():
@@ -483,7 +420,7 @@ def test_generate_awards_program_with_its_own_url():
 def test_generate_awards_venue_without_url_is_plain():
     awards_data = {"awards": [{"title": "Jury Prize", "venue": "Local Event", "year": 2019}]}
     out = gen.generate_awards_section(awards_data)
-    assert out.startswith("Jury Prize, Local Event")
+    assert out.startswith("    \\item \\textbf{Jury Prize}, Local Event")
     assert "\\href" not in out
 
 
@@ -505,7 +442,7 @@ def test_generate_awards_order_follows_file_order():
     assert out.index("Newer") < out.index("Older")
 
 
-def test_generate_awards_each_line_ends_with_break():
+def test_generate_awards_one_item_per_award():
     awards_data = {
         "awards": [
             {"title": "A", "venue": "V1", "year": 2026},
@@ -513,9 +450,103 @@ def test_generate_awards_each_line_ends_with_break():
         ]
     }
     out = gen.generate_awards_section(awards_data)
-    assert out.count("\\\\") == 2
+    assert out.count("\\item ") == 2
 
 
 def test_generate_awards_empty():
     assert gen.generate_awards_section({"awards": []}) == ""
     assert gen.generate_awards_section({}) == ""
+
+
+def test_generate_pub_links_doi_hal_code():
+    out = gen.generate_pub_links({
+        "doi": "10.1109/X.1",
+        "links": [
+            {"label": "[Paper]", "url": "https://hal.science/hal-0123"},
+            {"label": "[Code]", "url": "https://github.com/a/b"},
+        ],
+    })
+    assert "\\href{https://doi.org/10.1109/X.1}{DOI: 10.1109/X.1}" in out
+    assert "\\href{https://hal.science/hal-0123}{HAL: hal-0123}" in out
+    assert "\\href{https://github.com/a/b}{Code}" in out
+    assert " $\\cdot$ " in out
+
+
+def test_generate_pub_links_empty():
+    assert gen.generate_pub_links({}) == ""
+
+
+def test_generate_publications_section_groups_and_labels():
+    pub = {
+        "papers": [
+            {"bib_key": "j1", "section_cv": "main", "entry_type": "journal", "title": "TJ", "venue": "Journal",
+             "abbr": "TCC", "year": 2026, "authors": "Pierre Jacquet and A B"},
+            {"bib_key": "c1", "section_cv": "main", "entry_type": "conference", "title": "TC", "venue": "Conf", "year": 2025},
+            {"bib_key": "c2", "section_cv": "main", "title": "TC2", "venue": "Conf", "year": 2024},
+            {"bib_key": "w1", "section_cv": "workshop", "title": "TW", "venue": "Ws", "year": 2024},
+        ],
+        "theses": [{"bib_key": "t1", "title": "Thesis", "school": "Uni", "year": 2024}],
+    }
+    out = gen.generate_publications_section(pub)
+    assert "\\cvpubitem{J1}{pub:j1}\\textit{TJ}" in out
+    assert "\\cvpubitem{C2}{pub:c2}" in out
+    assert "\\cvpubitem{W1}{pub:w1}" in out
+    assert "\\cvpubitem{T1}{pub:t1}" in out
+    assert "\\textbf{Journal} (\\textcolor{pubacronym}{\\textit{TCC}}), 2026" in out
+    assert "\\underline{Pierre Jacquet} and A B" in out
+    assert out.index("Journals") < out.index("Conferences") < out.index("Workshops") < out.index("Theses")
+
+
+def test_generate_supervision_groups_and_refs():
+    out = gen.generate_supervision_section({"students": [
+        {"name": "A B", "level": "phd", "institution": "Uni", "period": "2025", "share": "30%",
+         "papers": ["k1"], "topic": "Topic", "description": "Desc"},
+        {"name": "C D", "level": "unknown"},
+    ]})
+    assert "\\cvgroup{PhD Students}" in out
+    assert "\\textbf{A B}, Uni (publication [\\ref{pub:k1}], 2025, 30\\% supervision)" in out
+    assert "\\cvgroup{Other Mentoring}" in out and "C D" in out
+
+
+def test_generate_supervision_skips_unknown_paper_keys():
+    data = {"students": [{"name": "A B", "level": "phd", "papers": ["known", "missing"]}]}
+    out = gen.generate_supervision_section(data, known_keys={"known"})
+    assert "\\ref{pub:known}" in out
+    assert "missing" not in out
+    assert "publication [" in out and "publications [" not in out
+
+
+def test_generate_supervision_no_check_without_known_keys():
+    data = {"students": [{"name": "A B", "level": "phd", "papers": ["anything"]}]}
+    assert "\\ref{pub:anything}" in gen.generate_supervision_section(data)
+
+
+def test_generate_outreach_press_includes_authors():
+    pub = {"press": [{"title": "T", "authors": "Pierre Jacquet, Thomas Ledoux, and Romain Rouvoy",
+                      "venue": "The Conversation", "year": 2023}]}
+    out = gen.generate_outreach_press(pub)
+    assert "\\textit{T}, \\underline{Pierre Jacquet}, Thomas Ledoux, and Romain Rouvoy, The Conversation, 2023" in out
+
+
+def test_compute_pub_labels_and_resolve_refs():
+    pub = {
+        "papers": [
+            {"bib_key": "j1", "section_cv": "main", "entry_type": "journal"},
+            {"bib_key": "c1", "section_cv": "main", "entry_type": "conference"},
+            {"bib_key": "c2", "section_cv": "main"},
+            {"bib_key": "w1", "section_cv": "workshop"},
+        ],
+        "theses": [{"bib_key": "t1"}],
+    }
+    labels = gen.compute_pub_labels(pub)
+    assert labels == {"j1": "J1", "c1": "C1", "c2": "C2", "w1": "W1", "t1": "T1"}
+    out = gen.resolve_pub_refs("see [\\ref{pub:c2}, \\ref{pub:j1}] and \\ref{pub:nope}", labels)
+    assert out == "see [\\hyperlink{pub:c2}{C2}, \\hyperlink{pub:j1}{J1}] and ??"
+
+
+def test_labels_match_generated_section():
+    pub = {"papers": [{"bib_key": "a", "section_cv": "workshop", "title": "A", "venue": "V", "year": 2024},
+                      {"bib_key": "b", "section_cv": "main", "title": "B", "venue": "V", "year": 2025}]}
+    section = gen.generate_publications_section(pub)
+    for key, label in gen.compute_pub_labels(pub).items():
+        assert f"\\cvpubitem{{{label}}}{{pub:{key}}}" in section

@@ -1,0 +1,12 @@
+{{- /* Ha-index (https://www.irif.fr/~haberm/haindex.html): height in cm minus 100 (+12 for women).
+       Usage: {{< ha-index height="183" >}} or {{< ha-index height="170" woman="true" >}} */ -}}
+{{- $h := int (.Get "height") -}}
+{{- $ha := sub $h 100 -}}
+{{- if eq (.Get "woman") "true" }}{{ $ha = add $ha 12 }}{{ end -}}
+{{- $verdict := "decent" -}}
+{{- if gt $ha 85 }}{{ $verdict = "too good" -}}
+{{- else if ge $ha 80 }}{{ $verdict = "excellent" -}}
+{{- else if lt $ha 70 }}{{ $verdict = "needs to be improved" -}}
+{{- end -}}
+{{ $ha }} ({{ $verdict }})
+{{- /**/ -}}

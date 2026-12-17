@@ -1,6 +1,15 @@
 ### Repository specific ###
 latex/cv.tex
 latex/cv.bib
+latex/cv.pdf
+# LaTeX build files
+latex/*.aux
+latex/*.out
+latex/*.fls
+latex/*.fdb_latexmk
+latex/*.log
+latex/*.blg
+latex/*.bbl
 
 ### Hugo ###
 # Generated files by hugo

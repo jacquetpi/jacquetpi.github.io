@@ -1,0 +1,216 @@
+# Places visited, for the unlisted /blog/travel/ page.
+# Countries are NOT listed: the page infers them from the coordinates (point-in-polygon on a world map).
+#
+# Fields:
+# - name:   required, displayed in the tooltip
+# - coords: required, [latitude, longitude] in decimal degrees (e.g. copied from OpenStreetMap / Google Maps)
+# - type:   optional, "work" (red), "lived" (blue, places I lived in) or "personal" (yellow);
+#           default "personal". A country takes the highest type of its places: work > lived > personal.
+# - date:        optional, free text shown in the tooltip (e.g. "April 2026", "2022–2024")
+# - description: optional, free text shown in the tooltip (e.g. "EuroSys 2026")
+#
+# Prefilled from data/talks.yaml and the conferences attended (work), plus the cities I lived in.
+
+places:
+  # Canada
+  - name: "Montréal"
+    coords: [45.5017, -73.5673]
+    type: "lived"
+    date: "Since 2025"
+    description: "Postdoc at ÉTS, with OVHcloud Montréal"
+  - name: "Montréal"
+    coords: [45.4946, -73.5622]  # ÉTS, so the dot is distinct from the "lived" one when zoomed in
+    type: "work"
+    date: "2025–2026"
+    description: "IEEE ICC 2025 (guide, session chair); talks at SEMTL, Calcul Québec, Colloque Numérique Responsable, ÉTS, DevOpsSustain"
+  # United States
+  - name: "Chicago"
+    coords: [41.8781, -87.6298]
+    type: "work"
+    date: "November 2026"
+    description: "SC 2026 (paper, Early Career program); OpenInfra Day North America"
+  - name: "Philadelphia"
+    coords: [39.9526, -75.1652]
+    type: "work"
+    date: "May 2024"
+    description: "CCGrid 2024 (SweetspotVM paper)"
+  - name: "Boston"
+    coords: [42.3601, -71.0589]
+    type: "work"
+    date: "September 2023"
+    description: "IC2E 2023 (CloudFactory paper)"
+  # France
+  - name: "Lille"
+    coords: [50.6292, 3.0573]
+    type: "lived"
+    date: "2021–2024"
+    description: "PhD at Université de Lille / Inria; LUCS–PACE workshop on Green Computing"
+  - name: "Paris"
+    coords: [48.8566, 2.3522]
+    type: "lived"
+    date: "2018–2021"
+    description: "Apprenticeship at Groupe BPCE; later Journées Cloud/Edge (Télécom Paris, 2022) and a talk at Aneo (2024)"
+  - name: "Palaiseau"
+    coords: [48.7146, 2.2110]
+    type: "work"
+    date: "October 2025"
+    description: "OpenInfra Summit, École polytechnique"
+  - name: "Créteil"
+    coords: [48.7904, 2.4556]
+    type: "work"
+    date: "February 2024"
+    description: "Epiférence (EPISEN school)"
+  - name: "Lyon"
+    coords: [45.7640, 4.8357]
+    type: "work"
+    date: "November 2024, May 2026"
+    description: "Avalon (Inria) seminar; LIP seminar"
+  - name: "Rennes"
+    coords: [48.1173, -1.6778]
+    type: "work"
+    date: "April 2022"
+    description: "EuroSys"
+  - name: "Nantes"
+    coords: [47.2184, -1.5536]
+    type: "work"
+    date: "July 2024"
+    description: "COMPAS"
+  - name: "Toulouse"
+    coords: [43.6047, 1.4442]
+    type: "work"
+    date: "March 2024"
+    description: "Green Days"
+  - name: "Annecy"
+    coords: [45.8992, 6.1294]
+    type: "work"
+    date: "July 2023"
+    description: "COMPAS"
+  - name: "Beg Meil"
+    coords: [47.8560, -3.9790]
+    type: "work"
+    date: "October 2024"
+    description: "Eco-ICT Autumn School"
+  - name: "Les 7 Laux"
+    coords: [45.2667, 6.0333]
+    type: "work"
+    date: "2022, 2023, 2024"
+    description: "GDR RSD and ASF Winter School"
+  # United Kingdom
+  - name: "Edinburgh"
+    coords: [55.9533, -3.1883]
+    type: "work"
+    date: "April 2026"
+    description: "EuroSys 2026 (GreenSys and TDIS workshops)"
+  # Germany
+  - name: "Munich"
+    coords: [48.1351, 11.5820]
+    type: "work"
+    date: "March 2022"
+    description: "LUCS–PACE Research Workshop"
+  # Norway
+  - name: "Sundvolden"
+    coords: [60.0716, 10.3253]
+    type: "work"
+    date: "April 2022"
+    description: "LUCS–PACE Summer School"
+  - name: "Tromsø"
+    coords: [69.6492, 18.9553]
+    type: "work"
+    date: "May 2025"
+    description: "CCGrid 2025 (CINERGY short paper)"
+  # Japan
+  - name: "Kobe"
+    coords: [34.6901, 135.1955]
+    type: "work"
+    date: "September 2024"
+    description: "CLUSTER 2024 (SlackVM paper)"
+  # Australia
+  - name: "Sydney"
+    coords: [-33.8688, 151.2093]
+    type: "work"
+    date: "May 2026"
+    description: "CCGrid 2026 (paper, session chair)"
+
+  # --- Personal trips ---
+  # Mexico
+  - { name: "Mexico City", coords: [19.4326, -99.1332], type: "personal", date: "2022" }
+  - { name: "Mérida", coords: [20.9674, -89.5926], type: "personal", date: "2022" }
+  - { name: "Cancún", coords: [21.1619, -86.8515], type: "personal", date: "2022" }
+  # India
+  - { name: "New Delhi", coords: [28.6139, 77.2090], type: "personal", date: "2019" }
+  - { name: "Agra", coords: [27.1767, 78.0081], type: "personal", date: "2019" }
+  - { name: "Jaipur", coords: [26.9124, 75.7873], type: "personal", date: "2019" }
+  - { name: "Udaipur", coords: [24.5854, 73.7125], type: "personal", date: "2019" }
+  # Japan
+  - { name: "Tokyo", coords: [35.6762, 139.6503], type: "personal", date: "2024" }
+  - { name: "Kyoto", coords: [35.0116, 135.7681], type: "personal", date: "2024" }
+  - { name: "Osaka", coords: [34.6937, 135.5023], type: "personal", date: "2024" }
+  # Netherlands
+  - { name: "Amsterdam", coords: [52.3676, 4.9041], type: "personal", date: "2021" }
+  - { name: "Rotterdam", coords: [51.9244, 4.4777], type: "personal", date: "2021" }
+  # United Kingdom
+  - { name: "London", coords: [51.5074, -0.1278], type: "personal", date: "2024" }
+  - { name: "Inverness", coords: [57.4778, -4.2247], type: "personal", date: "2026" }
+  # France
+  - { name: "La Réunion", coords: [-21.1151, 55.5364], type: "personal" }
+  - { name: "Ajaccio", coords: [41.9192, 8.7386], type: "personal" }
+  - { name: "Bastia", coords: [42.6977, 9.4508], type: "personal" }
+  # Morocco
+  - { name: "Casablanca", coords: [33.5731, -7.5898], type: "personal" }
+  - { name: "Marrakech", coords: [31.6295, -7.9811], type: "personal" }
+  # Italy
+  - { name: "Rome", coords: [41.9028, 12.4964], type: "personal", date: "2020" }
+  - { name: "Pisa", coords: [43.7228, 10.4017], type: "personal", date: "2020" }
+  - { name: "Venice", coords: [45.4408, 12.3155], type: "personal", date: "2020" }
+  - { name: "Naples", coords: [40.8518, 14.2681], type: "personal", date: "2020" }
+  - { name: "Florence", coords: [43.7696, 11.2558], type: "personal", date: "2020" }
+  # Switzerland
+  - { name: "Neuchâtel", coords: [46.9900, 6.9293], type: "personal" }
+  - { name: "Lausanne", coords: [46.5197, 6.6323], type: "personal" }
+  # Norway
+  - { name: "Oslo", coords: [59.9139, 10.7522], type: "personal" }
+  # Portugal
+  - { name: "Porto", coords: [41.1579, -8.6291], type: "personal", date: "2022" }
+  - { name: "Lisbon", coords: [38.7223, -9.1393], type: "personal", date: "2022" }
+  # Belgium
+  - { name: "Brussels", coords: [50.8503, 4.3517], type: "personal" }
+  - { name: "Ghent", coords: [51.0543, 3.7174], type: "personal" }
+  - { name: "Bruges", coords: [51.2093, 3.2247], type: "personal" }
+  # Spain
+  - { name: "Madrid", coords: [40.4168, -3.7038], type: "personal", date: "2026" }
+  - { name: "Barcelona", coords: [41.3874, 2.1686], type: "personal", date: "2026" }
+  - { name: "Valencia", coords: [39.4699, -0.3763], type: "personal", date: "2026" }
+  # Australia
+  - { name: "Uluru", coords: [-25.3444, 131.0369], type: "personal", date: "2026" }
+  - { name: "Cairns", coords: [-16.9186, 145.7781], type: "personal", date: "2026" }
+  - { name: "Melbourne", coords: [-37.8136, 144.9631], type: "personal", date: "2026" }
+  # Canada
+  - { name: "Banff", coords: [51.1784, -115.5708], type: "personal", date: "2026" }
+  - { name: "Calgary", coords: [51.0447, -114.0719], type: "personal", date: "2026" }
+  - { name: "Canadian Rockies (Icefields Parkway)", coords: [52.2200, -117.2240], type: "personal", date: "2026" }
+  - { name: "Lake Louise", coords: [51.4254, -116.1773], type: "personal", date: "2026" }
+  - { name: "Québec City", coords: [46.8139, -71.2080], type: "personal", date: "2025" }
+  - { name: "Toronto", coords: [43.6532, -79.3832], type: "personal", date: "2026" }
+  - { name: "Niagara Falls", coords: [43.0896, -79.0849], type: "personal", date: "2026" }
+  - { name: "Ottawa", coords: [45.4215, -75.6972], type: "personal", date: "2026" }
+  - { name: "Parc national du Mont-Tremblant", coords: [46.4500, -74.3833], type: "personal", date: "2025" }
+  - { name: "Parc national du Mont-Orford", coords: [45.3167, -72.2000], type: "personal", date: "2025" }
+  - { name: "Parc national de la Mauricie", coords: [46.7333, -72.9833], type: "personal", date: "2025" }
+  - { name: "Parc national de la Jacques-Cartier", coords: [47.3333, -71.3500], type: "personal", date: "2025" }
+  - { name: "Parc national du Bic", coords: [48.3667, -68.8167], type: "personal", date: "2025" }
+  - { name: "Parc national de la Gaspésie", coords: [48.9500, -66.0000], type: "personal", date: "2025" }
+  # United States
+  - { name: "Los Angeles", coords: [34.0522, -118.2437], type: "personal" }
+  - { name: "Las Vegas", coords: [36.1699, -115.1398], type: "personal" }
+  - { name: "San Francisco", coords: [37.7749, -122.4194], type: "personal" }
+  - { name: "New York", coords: [40.7128, -74.0060], type: "personal" }
+  - { name: "Washington, D.C.", coords: [38.9072, -77.0369], type: "personal" }
+  - { name: "Denver", coords: [39.7392, -104.9903], type: "personal" }
+  - { name: "Yellowstone National Park", coords: [44.4280, -110.5885], type: "personal" }
+  - { name: "Grand Teton National Park", coords: [43.7904, -110.6818], type: "personal" }
+  - { name: "Monument Valley", coords: [36.9980, -110.0985], type: "personal" }
+  - { name: "Grand Canyon", coords: [36.1069, -112.1129], type: "personal" }
+  - { name: "Zion National Park", coords: [37.2982, -113.0263], type: "personal" }
+  - { name: "Bryce Canyon National Park", coords: [37.5930, -112.1871], type: "personal" }
+  - { name: "Yosemite National Park", coords: [37.8651, -119.5383], type: "personal" }
+  - { name: "Sequoia National Park", coords: [36.4864, -118.5658], type: "personal" }

@@ -1,0 +1,83 @@
+# Submission history, for the /blog/bad-stats/ page. One entry per paper (work), with its rejections.
+# Acceptances are counted from data/publications.yaml (papers), not from this file.
+#
+# Fields:
+# - paper:       required, short id of the work (e.g. "scroogevm")
+# - accepted_as: optional, bib_key in publications.yaml once accepted (one line, added on acceptance)
+# - exclude_from_computation: optional, true for a non-main paper (short/workshop/side paper): it is ignored by the
+#                stats entirely (neither counted as accepted, nor its rejections)
+# - rejections:  list of { venue, year } (year = edition of the venue, e.g. 2024 for EuroSys'24;
+#                optional: a rejection without year counts in totals and per venue, not per year)
+#
+# Example:
+#   - paper: "my-paper"
+#     accepted_as: "mybibkey"
+#     rejections:
+#       - { venue: "EuroSys", year: 2025 }
+
+papers:
+  # --- Not accepted (yet) ---
+  - paper: "glassgpu"
+    rejections:
+      - { venue: "EuroSys", year: 2026 }
+      - { venue: "SIGMETRICS", year: 2026 }
+      - { venue: "SC", year: 2026 }
+
+  - paper: "network-oversub"
+    rejections:
+      - { venue: "EuroSys", year: 2026 }
+
+  # --- Accepted ---
+  - paper: "disk-oversub"
+    accepted_as: "scdisk"
+    rejections: []
+
+  - paper: "hybrid-quantum"
+    accepted_as: "esquantum"
+    exclude_from_computation: true
+    rejections: []
+
+  - paper: "cinergy"
+    accepted_as: "cinergytcc"
+    rejections:
+      - { venue: "CCGrid", year: 2025 }  # accepted there as a short paper (cinergy-short)
+      - { venue: "TSUSC", year: 2026 }
+
+  - paper: "vm-sizes-evolution"
+    accepted_as: "cloudevolutionccgrid26"
+    rejections: []
+
+  - paper: "gpu-power"
+    accepted_as: "eurosys26"
+    rejections: []
+
+  - paper: "time-shared-computing"
+    accepted_as: "sharinglimits"
+    exclude_from_computation: true
+    rejections: []
+
+  - paper: "cinergy-short"
+    accepted_as: "jacquet:hal-04981001"
+    exclude_from_computation: true
+    rejections: []
+
+  - paper: "slackvm"
+    accepted_as: "jacquetslack"
+    rejections:
+      - { venue: "HPDC", year: 2024 }
+      - { venue: "EuroSys", year: 2024 }
+
+  - paper: "sweetspotvm"
+    accepted_as: "jacquet:hal-04454043"
+    rejections: []
+
+  - paper: "scroogevm"
+    accepted_as: "jacquet:hal-04466538"
+    rejections:
+      - { venue: "Cluster", year: 2023} 
+      - { venue: "JSys", year: 2023}
+      - { venue: "CCGrid", year: 2023}
+
+  - paper: "cloudfactory"
+    accepted_as: "jacquet2023cloudfactory"
+    rejections: []

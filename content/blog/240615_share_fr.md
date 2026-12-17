@@ -2,6 +2,8 @@
 title: "On the importance of sharing Cloud resources"
 date: 2024-06-15
 summary: "[French] Sharing Cloud resources is a way to reduce the environmental impact of ICT"
+aliases:
+  - "/articles/on-the-importance-of-sharing-cloud-resources.html/index.html"
 ---
 
 Le *Cloud Computing* est un produit très prisé des entreprises.

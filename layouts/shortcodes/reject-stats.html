@@ -1,0 +1,85 @@
+{{- /* Rejection statistics computed at build time from data/reject.yaml (rejections)
+       and data/publications.yaml (accepted main papers, i.e. section_cv: main, minus those flagged
+       exclude_from_computation in reject.yaml).
+       Acceptance rate = accepted / (accepted + rejections). Usage: {{< reject-stats >}} */ -}}
+{{- $allPapers := hugo.Data.publications.papers | default slice -}}
+{{- $keys := slice -}}
+{{- range $allPapers }}{{ $keys = $keys | append .bib_key }}{{ end -}}
+{{- /* flatten data/reject.yaml (papers -> rejections), check accepted_as keys,
+       and drop "exclude_from_computation: true" papers entirely (neither accepted nor rejected) */ -}}
+{{- $rejects := slice -}}
+{{- $excluded := slice -}}
+{{- range hugo.Data.reject.papers | default slice -}}
+  {{- with .accepted_as }}{{ if not (in $keys .) }}{{ warnf "data/reject.yaml: accepted_as %q is not a bib_key of data/publications.yaml" . }}{{ end }}{{ end -}}
+  {{- if .exclude_from_computation -}}
+    {{- with .accepted_as }}{{ $excluded = $excluded | append . }}{{ end -}}
+  {{- else -}}
+    {{- range .rejections | default slice }}{{ $rejects = $rejects | append . }}{{ end -}}
+  {{- end -}}
+{{- end -}}
+{{- $papers := slice -}}
+{{- /* only main publications count (no workshop/short papers), on top of the explicit exclusions */ -}}
+{{- range where $allPapers "section_cv" "main" }}{{ if not (in $excluded .bib_key) }}{{ $papers = $papers | append . }}{{ end }}{{ end -}}
+{{- $nr := len $rejects -}}
+{{- $na := len $papers -}}
+{{- $total := add $nr $na -}}
+
+{{- /* per year: year -> {rej, acc} */ -}}
+{{- $byYear := dict -}}
+{{- range where $rejects "year" "!=" nil -}}
+  {{- $y := string .year -}}
+  {{- $cur := index $byYear $y | default (dict "rej" 0 "acc" 0) -}}
+  {{- $byYear = merge $byYear (dict $y (dict "rej" (add $cur.rej 1) "acc" $cur.acc)) -}}
+{{- end -}}
+{{- range $papers -}}
+  {{- $y := string .year -}}
+  {{- $cur := index $byYear $y | default (dict "rej" 0 "acc" 0) -}}
+  {{- $byYear = merge $byYear (dict $y (dict "rej" $cur.rej "acc" (add $cur.acc 1))) -}}
+{{- end -}}
+{{- $years := slice -}}
+{{- range $y, $_ := $byYear }}{{ $years = $years | append (dict "y" (int $y) "k" $y) }}{{ end -}}
+
+{{- /* per venue: venue -> rejections */ -}}
+{{- $byVenue := dict -}}
+{{- range $rejects -}}
+  {{- $v := .venue | default "Unknown" -}}
+  {{- $byVenue = merge $byVenue (dict $v (add (index $byVenue $v | default 0) 1)) -}}
+{{- end -}}
+{{- $venues := slice -}}
+{{- range $v, $n := $byVenue }}{{ $venues = $venues | append (dict "v" $v "n" $n) }}{{ end -}}
+
+<div class="bad-stats">
+<p>
+  <strong>{{ $nr }}</strong> rejection{{ if ne $nr 1 }}s{{ end }} ·
+  <strong>{{ $na }}</strong> accepted paper{{ if ne $na 1 }}s{{ end }} ·
+  personal acceptance rate:
+  <strong>{{ if gt $total 0 }}{{ lang.FormatNumber 0 (div (mul 100.0 $na) $total) }}%{{ else }}n/a{{ end }}</strong>
+</p>
+{{- if eq $nr 0 }}
+<p class="theme-grey"><em>No rejection recorded yet (suspicious).</em></p>
+{{- end }}
+
+<h3>Per year</h3>
+<table>
+  <thead><tr><th>Year</th><th>Rejected</th><th>Accepted</th><th>Acceptance rate</th></tr></thead>
+  <tbody>
+  {{- range sort $years "y" "desc" }}
+    {{- $e := index $byYear .k }}
+    {{- $t := add $e.rej $e.acc }}
+    <tr><td>{{ .k }}</td><td>{{ $e.rej }}</td><td>{{ $e.acc }}</td><td>{{ lang.FormatNumber 0 (div (mul 100.0 $e.acc) $t) }}%</td></tr>
+  {{- end }}
+  </tbody>
+</table>
+
+{{- if gt (len $venues) 0 }}
+<h3>Hall of fame (rejections per venue)</h3>
+<table>
+  <thead><tr><th>Venue</th><th>Rejections</th></tr></thead>
+  <tbody>
+  {{- range sort (sort $venues "v" "asc") "n" "desc" }}
+    <tr><td>{{ .v }}</td><td>{{ .n }}</td></tr>
+  {{- end }}
+  </tbody>
+</table>
+{{- end }}
+</div>

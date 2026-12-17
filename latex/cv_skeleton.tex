@@ -1,211 +1,258 @@
-\documentclass[10pt,a4paper,roman]{moderncv}
-\moderncvtheme[black]{classic}
-\usepackage[utf8]{inputenc}
-\usepackage[scale=0.85]{geometry} % La taille pris par le contenu, ici on a 15% de marges.
-\usepackage{xcolor}
-\usepackage{natbib}
-\usepackage{bibentry}
-\usepackage[bottom]{footmisc}
+%-------------------------------------------------------------------------------
+% CV skeleton, filled by scripts/generate_cv.py ({{PLACEHOLDERS}}) into cv.tex.
+% Template: Awesome-CV (vendored as awesome-cv-pj.cls, see its header). Build with LuaLaTeX:
+%   latexmk -lualatex cv.tex
+%-------------------------------------------------------------------------------
+\documentclass[11pt, a4paper]{awesome-cv-pj}
 
-\renewcommand*{\namefont}{\fontsize{18}{20}\mdseries\upshape}
-\renewcommand*{\titlefont}{\fontsize{14}{20}\mdseries\upshape}
+\geometry{left=1.6cm, top=1.4cm, right=1.6cm, bottom=1.8cm, footskip=.6cm}
 
-% Define custom type of list
-\newcounter{pubctr}
-\newenvironment{publist}
-  {%
-    \begin{list}{[\arabic{pubctr}]}%
-      {%
-        \setlength{\leftmargin}{1.5em}%
-        \setlength{\itemsep}{0.3em}%
-        \setlength{\labelsep}{0.5em}%
-      }%
-    \newcommand{\pubitem}{%
-      \refstepcounter{pubctr}%
-      \item
-    }%
-  }
-  {%
-    \end{list}%
-  }
+% Monochrome look: no colored section prefix, gray accents
+\definecolor{awesome}{HTML}{4D4D4D}
+% Venue acronyms in publications (Awesome-CV redefines "red" as a pink accent)
+\definecolor{pubacronym}{HTML}{D00000}
+\setbool{acvSectionColorHighlight}{false}
 
-\newcounter{thesisctr}
-\newenvironment{thesislist}
-  {\begin{list}{[\arabic{thesisctr}]}%
-     {\usecounter{thesisctr}
-      \setlength{\leftmargin}{1.5em}
-      \setlength{\itemsep}{0.3em}
-     }}
-  {\end{list}}
+% Fonts: Latin Modern (Computer Modern look of the former moderncv CV) instead of
+% Awesome-CV's Source Sans / Roboto. Latin Modern has no light weight, so the
+% "light" body font maps to the regular one.
+\setmainfont{Latin Modern Roman}[SmallCapsFont={Latin Modern Roman Caps}]
+\setsansfont{Latin Modern Roman}[SmallCapsFont={Latin Modern Roman Caps}]
+\setmonofont{Latin Modern Mono}
+\renewcommand*{\headerfont}{\rmfamily}
+\renewcommand*{\headerfontlight}{\rmfamily}
+\renewcommand*{\bodyfont}{\rmfamily}
+\renewcommand*{\bodyfontlight}{\rmfamily\mdseries}
+\renewcommand*{\footerfont}{\rmfamily}
 
-\nopagenumbers{} % Permet de masquer les numéros de page
- 
-\title{Research scientist in cloud computing}
-\firstname{\textcolor{black}{\textbf{Pierre}}}
-\familyname{\textbf{JACQUET}}
-\address{1100 rue Notre Dame Ouest,}{H3C 1K3 Montréal, Canada}
-\mobile{ +(514) 396-8800}
-\email{hidden-mail@domain.com}
-\extrainfo{\href{https://jacquetpi.github.io}{https://jacquetpi.github.io}}
- 
+%-------------------------------------------------------------------------------
+% Helpers shared by the generated sections
+%-------------------------------------------------------------------------------
+\usepackage{needspace}
+% Keep headings with their content (no heading alone at the bottom of a page)
+\let\acvOrigSection\cvsection
+\renewcommand{\cvsection}[1]{\needspace{6\baselineskip}\acvOrigSection{#1}}
+% Same gap after every entry (experience, education, teaching), whatever its description ends with
+\let\acvOrigCventry\cventry
+\renewcommand{\cventry}[5]{\acvOrigCventry{#1}{#2}{#3}{#4}{#5}\par\vspace{2.5mm}}
+% Position line under the employer: italic, body size, dark (instead of small grey small caps)
+\renewcommand*{\entrypositionstyle}[1]{{\fontsize{9.5pt}{1em}\bodyfont\itshape\color{darktext} #1}}
+\makeatletter
+% Body text of free-form sections
+\newcommand*{\cvbodystyle}{\fontsize{9.5pt}{12pt}\bodyfontlight\upshape\color{text}}
+% Small-caps group heading inside a section (e.g. "PhD Students")
+\newcommand{\cvgroup}[1]{\par\needspace{4\baselineskip}\vspace{1.2mm}{\fontsize{10.5pt}{1em}\bodyfont\scshape\color{text}#1}\par\vspace{0.6mm}}
+% Identifier links under each publication (DOI, HAL, code)
+\newcommand*{\pubLinkStyle}{\fontsize{8.5pt}{1em}\ttfamily\color{graytext}}
+% Publication list with left-aligned labels (J1, C1, W1, T1)
+\newenvironment{cvpubs}{%
+  \begin{list}{}{%
+    \setlength{\leftmargin}{2.2em}\setlength{\labelwidth}{1.8em}\setlength{\labelsep}{0.4em}%
+    \setlength{\itemsep}{0.55em}\setlength{\topsep}{0.3em}\setlength{\parsep}{0pt}%
+    \renewcommand{\makelabel}[1]{\bodyfont\color{darktext}##1\hfil}}%
+}{\end{list}}
+% \cvpubitem{<label>}{<key>}: publication item, target of the links generated for publication refs
+% (scripts/generate_cv.py writes the labels itself, so no second LaTeX pass is needed)
+\newcommand{\cvpubitem}[2]{\item[#1]\hypertarget{#2}{}}
+% Like Awesome-CV's cvitems, but for bullets that follow intro text in a \cventry description
+% (cvitems pulls itself up by 4mm, which overlaps any preceding text)
+\newenvironment{cvitemsafter}{%
+  \begin{justify}\begin{itemize}[leftmargin=2ex, nosep, noitemsep]\renewcommand{\labelitemi}{\bullet}%
+}{\end{itemize}\end{justify}\vspace{1.0mm}}
+% Dated list: year in a left column, one line per entry (service)
+\newenvironment{cvdated}{%
+  \begin{list}{}{%
+    \setlength{\leftmargin}{3em}\setlength{\labelwidth}{2.6em}\setlength{\labelsep}{0.4em}%
+    \setlength{\itemsep}{0.1em}\setlength{\topsep}{0.2em}\setlength{\parsep}{0pt}%
+    \renewcommand{\makelabel}[1]{\color{graytext}##1\hfil}}%
+}{\end{list}}
+% Bullet list for free-form sections
+\newenvironment{cvlist}{\begin{itemize}[leftmargin=2ex, itemsep=0.25em, topsep=0.2em, parsep=0pt]}{\end{itemize}}
+\makeatother
+\setlist[itemize]{leftmargin=2ex, itemsep=0.2em, topsep=0.2em, parsep=0pt, label=\textbullet}
+
+%-------------------------------------------------------------------------------
+% Personal information
+%-------------------------------------------------------------------------------
+% Header in the style of the former moderncv (classic) CV: name and title on the
+% left, contact details right-aligned in italics.
+\newcommand{\makeheader}{%
+  \noindent
+  \begin{minipage}[b]{0.6\textwidth}
+    {\fontsize{18pt}{20pt}\selectfont\color{black}\textbf{Pierre} \textbf{JACQUET}}\\[6pt]
+    {\fontsize{14pt}{16pt}\selectfont\color{darktext}Research scientist in cloud computing}
+  \end{minipage}%
+  \hfill
+  \begin{minipage}[b]{0.38\textwidth}
+    \raggedleft\small\itshape\color{darktext}
+    1100 rue Notre Dame Ouest,\\
+    H3C 1K3 Montréal, Canada\\
+    \faMobile~+(514) 396-8800\\
+    \faEnvelope~\href{mailto:hidden-mail@domain.com}{hidden-mail@domain.com}\\
+    \href{https://jacquetpi.github.io}{https://jacquetpi.github.io}
+  \end{minipage}
+  \par\vspace{4mm}
+}
+
 \begin{document}
-\maketitle
 
- 
-\section{Work Experience}
+\makeheader
+\makecvfooter{\today}{Pierre Jacquet~~~·~~~Curriculum Vitae}{\thepage}
+\cvbodystyle
 
-\cventry{Jan. 2025 - Dec. 2026}{École de technologie supérieure}{Montréal}{Canada\newline Postdoctoral Researcher\newline Topic: A Better Sharing of Cloud Resources}{In a partnership with OVHcloud Montréal}{}{}
-\cventry{Oct. 2021 - Sept. 2024}{Université de Lille, Inria}{Lille}{France\newline Ph.D. Candidate\newline Topic: Enhancing IaaS Consolidation with Resource Oversubscription}{}{}{}
-\cventry{Sept. 2018 - Sept. 2021}{Groupe BPCE}{Paris}{France\newline Mainframe Security Architect\newline Apprenticeship. Project management related to the banking security ecosystem}{}{}{}
-\cventry{2018}{Direction Générale des Finances Publiques}{Paris}{France\newline Intern. Java developer}{}{}{}
+%-------------------------------------------------------------------------------
+\cvsection{Experience}
+% Project bullets cite publications with \ref and pub:<bib_key> as key; scripts/generate_cv.py replaces it
+% by the publication label (J1, C3, ...), linked to the publication.
+\begin{cventries}
+\cventry{Postdoctoral Researcher}{École de Technologie Supérieure, Université du Québec}{Montréal, Canada}{Since Jan. 2025}{
+Topic: A Better Sharing of Cloud Resources. In a partnership with OVHcloud Montréal (MITACS).
+\begin{cvitemsafter}
+    \item \textbf{Power consumption of CPUs and GPUs:} deterministic power models of cloud VMs for carbon accounting (CINERGY), and job-level energy inference for shared GPUs [\ref{pub:cinergytcc}, \ref{pub:eurosys26}, \ref{pub:jacquet:hal-04981001}].
+    \item \textbf{Orchestration:} lifetime-aware disk oversubscription for thin-provisioned storage, and scheduling of hybrid quantum-classical workloads [\ref{pub:scdisk}, \ref{pub:esquantum}].
+    \item \textbf{Evolution of cloud platforms:} two decades of VM size evolution across providers, and the case for time-shared computing resources [\ref{pub:cloudevolutionccgrid26}, \ref{pub:sharinglimits}].
+\end{cvitemsafter}}%
+\cventry{Ph.D. Candidate}{Université de Lille, Inria}{Lille, France}{Oct. 2021 - Sept. 2024}{
+Topic: Enhancing IaaS Consolidation with Resource Oversubscription. Inria Défi project with OVHcloud.
+\begin{cvitemsafter}
+    \item \textbf{Orchestration:} oversubscription ratios tuned per host (ScroogeVM), per vCPU (SweetspotVM), and mixed across offer levels on shared clusters (SlackVM) [\ref{pub:jacquet:hal-04466538}, \ref{pub:jacquetslack}, \ref{pub:jacquet:hal-04454043}].
+    \item \textbf{Workload generation:} production-like IaaS workloads generated from shared provider statistics (CloudFactory) [\ref{pub:jacquet2023cloudfactory}].
+\end{cvitemsafter}}%
+\cventry{Mainframe Security Architect (Apprenticeship)}{Groupe BPCE}{Paris, France}{Sept. 2018 - Sept. 2021}{
+\begin{cvitems}
+    \item \textbf{Security:} project management related to the banking mainframe security ecosystem. % TODO: add concrete projects
+    \item \textbf{Carbon footprint:} power and carbon footprint of the group's mainframes compared to an x86 equivalent (Master's thesis).
+\end{cvitems}}%
+\cventry{Intern, Java Developer}{Direction Générale des Finances Publiques}{Paris, France}{2018}{}
+\end{cventries}
 
-\section{Education}
+%-------------------------------------------------------------------------------
+\cvsection{Education}
+\begin{cventries}
+\cventry{Ph.D. in Computer Science}{Université de Lille}{Lille, France}{2024}{Thesis: Enhancing IaaS Consolidation with Resource Oversubscription, advised by Thomas Ledoux and Romain Rouvoy.}%
+\cventry{Master of Computer Science}{Université de Paris-Est}{Créteil, France}{2021}{Work-study programme with Groupe BPCE; thesis: Mainframe footprint and consumption, an evaluation based on sustainable IT approach.}
+\end{cventries}
 
-\cventry{2024}{Université de Lille}{Lille}{France\newline Ph.D. –Computer Science\newline Advisors: Thomas Ledoux, Romain Rouvoy}{}{}
-\cventry{2021}{Université de Paris-Est}{Créteil}{France\newline Master of Computer Science}{}{}
- 
-\section{Publications}
-\bibliographystyle{plain}
-\nobibliography{cv}
+%-------------------------------------------------------------------------------
+\cvsection{Publications}
 
-\textbf{International Journal/Conference\footnote{In distributed systems, conferences are often the primary venues for publishing high-impact research and typically involve rigorous peer review. Author order is determined by individual contribution to the paper.} Publications:}
+{\small\itshape In distributed systems, conferences are often the primary venues for publishing high-impact research and typically involve rigorous peer review. Author order is determined by individual contribution to the paper.\par}
 
-\begin{publist}
-{{PUBLICATIONS_MAIN}}
-\end{publist}
+{{PUBLICATIONS_SECTION}}
 
-\textbf{Workshop and Short Papers:}
+%-------------------------------------------------------------------------------
+\cvsection{Research Artifacts}
 
-\begin{publist}
-{{PUBLICATIONS_WORKSHOP}}
-\end{publist}
+This section presents a list of software artifacts for which I directly contributed to the implementation and source code.
+The self-assessment of each artifact follows the criteria defined in the document \href{https://www.inria.fr/sites/default/files/2021-01/Criteria%20software%20self%20assessment.pdf}{\textit{Criteria for Software Self-Assessment v3}} published by Inria.
 
-\textbf{Thesis:}
-
-\begin{thesislist}
-{{PUBLICATIONS_THESIS}}
-\end{thesislist}
-
-\section{Research artifacts}
-
-This section presents a list of software artifacts for which I directly contributed to the implementation and source code. 
-The self-assessment of each artifact follows the criteria defined in the document \href{https://www.inria.fr/sites/default/files/2021-01/Criteria%20software%20self%20assessment.pdf}{Criteria for Software Self-Assessment v3 published by Inria}.\\
-
-\begin{itemize}
+\begin{cvlist}
 {{ARTIFACTS_SECTION}}
-\end{itemize}
- 
-\section{Teaching experience}
- 
-\textbf{Université de Lille}\\
+\end{cvlist}
 
-During my PhD, I held two part-time teaching contracts at the University of Lille over the 2022--23 and 2023--24 academic years, for a total of 102 hours of teaching (equivalent TD). 
-My responsibilities consisted in delivering tutorials and practical sessions, grading, and supervising students, based on existing pedagogical material and course content.\\
- 
-\begin{itemize}
-    \item Introduction to Object-oriented programming. Fall22, Fall23 (Teaching Assistant, 30 students, L2)
-    \item Advanced Object-oriented programming. Spring23 (Teaching Assistant, 20 students, M1)
-    \item Introduction to Software security. Spring23 (Teaching Assistant, 20 students, M1)
-\end{itemize}
+%-------------------------------------------------------------------------------
+\cvsection{Teaching Experience}
+\begin{cventries}
+\cventry{Teaching Assistant (102 hours, equivalent TD)}{Université de Lille}{Lille, France}{2022 - 2024}{
+During my PhD, I held two part-time teaching contracts at the University of Lille over the 2022--23 and 2023--24 academic years.
+My responsibilities consisted in delivering tutorials and practical sessions, grading, and supervising students, based on existing pedagogical material and course content.
+\begin{cvitemsafter}
+    \item Introduction to Object-oriented programming. Fall22, Fall23 (30 students, L2)
+    \item Advanced Object-oriented programming. Spring23 (20 students, M1)
+    \item Introduction to Software security. Spring23 (20 students, M1)
+\end{cvitemsafter}}%
+\cventry{Consultant}{CentraleSupélec}{}{Spring 2026}{
+During my postdoctoral fellowship, I designed and supervised a 35-hour student project on the environmental impact of cloud computing, directly grounded in my research.
+This included the definition of learning objectives, project scope, creation of pedagogical content (software tools and datasets), as well as evaluation criteria and grading.
+\begin{cvitemsafter}
+    \item Environmental Impact of Cloud Computing (Hackathon). Spring26 (30 students, ING1)
+\end{cvitemsafter}}
+\end{cventries}
 
-\hfill \break
-\textbf{CentraleSupélec}\\
+%-------------------------------------------------------------------------------
+\cvsection{Co-Supervision \& Co-Mentoring}
 
-During my postdoctoral fellowship, I designed and supervised a 35-hour student project on the environmental impact of cloud computing, directly grounded in my research. 
-This included the definition of learning objectives, project scope, creation of pedagogical content (software tools and datasets), as well as evaluation criteria and grading.\\
+{{SUPERVISION_SECTION}}
 
-\begin{itemize}
-    \item Environmental Impact of Cloud Computing (Hackathon). Spring26 (Consultant, 30 students, ING1)
-\end{itemize}
+%-------------------------------------------------------------------------------
+\cvsection{Research Grants}
 
-% \section{Supervision}
+\begin{cvlist}
+    \item \textbf{Mitacs Accelerate Fellowship}, Canada, 2027 — \$70,000 CAD for research on large scale orchestration in collaboration with OVHcloud.
+    \item \textbf{Mitacs Elevate Fellowship}, Canada, 2025 — \$120,000 CAD for research on cloud resource optimization in collaboration with OVHcloud.
+\end{cvlist}
 
-\section{Research Grants} % Grants and fellowships
+%-------------------------------------------------------------------------------
+\cvsection{Awards}
 
-\begin{itemize}
-    \item {\textbf{Mitacs Elevate Fellowship}, Canada, 2024 — \$120,000 CAD for postdoctoral research on cloud resource optimization in collaboration with OVHcloud.}
-\end{itemize}
+During my career, I have received the following awards and distinctions:
+\begin{cvlist}
+{{AWARDS_SECTION}}
+\end{cvlist}
 
-\section{Service}
+%-------------------------------------------------------------------------------
+\cvsection{Service}
 
 {{SERVICE_SECTION}}
 
-\section{Distinctions:}
+%-------------------------------------------------------------------------------
+\cvsection{Outreach}
 
-During my career, I have received the following awards and distinctions:\\
-
-{{AWARDS_SECTION}}
-
-\section{Outreach}
-
-\textbf{Talks:}\\ % Invited talks
-
-I was invited to present my work in the following events:\\
-
-\begin{itemize}
-\setlength{\itemsep}{0.35em}
+\cvgroup{Talks}
+I was invited to present my work in the following events:
+\begin{cvlist}
 {{OUTREACH_TALKS}}
-\end{itemize}
+\end{cvlist}
 
-\hfill \break
-\textbf{Interviews:}\newline
-
+\cvgroup{Interviews}
+\begin{cvlist}
 {{OUTREACH_INTERVIEWS}}
+\end{cvlist}
 
-\hfill \break
-\textbf{Press Articles:}\newline
-
+\cvgroup{Press Articles}
+\begin{cvlist}
 {{OUTREACH_PRESS}}
+\end{cvlist}
 
-\hfill \break
-\textbf{Industrial transferts:}\\
+\cvgroup{Industrial Transfers}
+\textbf{PhD -- Inria Défi project with OVHcloud}\par
+My PhD was conducted within an Inria \textit{Défi} project involving OVHcloud as an industrial partner. The collaboration included access to internal datasets and infrastructure metrics, joint definition of research questions, regular technical exchanges, and transfer of research results related to resource management.\par
+Contract type: Inria Défi collaborative framework. Participants: Inria, OVHcloud. Duration: 3 years.
 
-\textit{PhD -- Inria Défi project with OVHcloud}\\
+\medskip\needspace{5\baselineskip}
+\textbf{Postdoc -- MITACS industrial partnership with OVHcloud}\par
+My postdoctoral fellowship is hosted at OVHcloud Montréal under two successive MITACS contracts involving OVHcloud and ÉTS Montréal: a MITACS Elevate fellowship, followed by a MITACS Accelerate grant. The objectives included the integration of research results on orchestration (completed in early 2026), advanced GPU orchestration, and the improvement of carbon accounting methodologies for cloud infrastructures.\par
+Contract type: MITACS industrial research contracts (Elevate, then Accelerate). Participants: ÉTS Montreal, OVHcloud, MITACS. Duration: 3 years.
 
-My PhD was conducted within an Inria \textit{Défi} project involving OVHcloud as an industrial partner. The collaboration included access to internal datasets and infrastructure metrics, joint definition of research questions, regular technical exchanges, and transfer of research results related to resource management.\\
-Contract type: Inria Défi collaborative framework. \\
-Participants: Inria, OVHcloud.\\
-Duration: 3 years.\\
+%-------------------------------------------------------------------------------
+\cvsection{References}
 
-\textit{Postdoc -- MITACS industrial partnership with OVHcloud}\\
-
-My postdoctoral fellowship was hosted at OVHcloud Montréal under a two-year MITACS contract involving OVHcloud and ÉTS Montréal. The objectives included the integration of research results on orchestration (completed in early 2026), advanced GPU orchestration, and the improvement of carbon accounting methodologies for cloud infrastructures.\\  
-Contract type: MITACS industrial research contract.\\ 
-Participants: ÉTS Montreal, OVHcloud, MITACS.\\ 
-Duration: 2 years.
-
-\section{References}
-
-\begin{tabular}{lll}
-\begin{minipage}[t]{2.5in}
-\textbf{Prof.\ Camille Coti}\\
-1100, rue Notre-Dame Ouest\\
-Montréal (Québec) H3C 1K3, CA\\
-Phone: +1 514 396-8800\\
+\medskip
+\begin{tabular}{@{}p{0.31\textwidth}p{0.31\textwidth}p{0.31\textwidth}@{}}
+\textbf{Prof.\ Camille Coti}\newline
+1100, rue Notre-Dame Ouest\newline
+Montréal (Québec) H3C 1K3, CA\newline
+Phone: +1 514 396-8800\newline
 \href{mailto:hidden-mail@domain.com}{hidden-mail@domain.com}
-\end{minipage} &
-\begin{minipage}[t]{2.5in}
-\textbf{Prof.\ Marcos Dias De Assunção}\\
-1100, rue Notre-Dame Ouest\\
-Montréal (Québec) H3C 1K3, CA\\
-Phone: +1 514 396-8800\\
+&
+\textbf{Prof.\ Marcos Dias De Assunção}\newline
+1100, rue Notre-Dame Ouest\newline
+Montréal (Québec) H3C 1K3, CA\newline
+Phone: +1 514 396-8800\newline
 \href{mailto:hidden-mail@domain.com}{hidden-mail@domain.com}
-\end{minipage} &
-\begin{minipage}[t]{2.5in}
-\textbf{Prof.\ Romain Rouvoy}\\
-40, avenue Halley - Bât A\\
-59650 Villeneuve d'Ascq, France\\
-Phone: +33 0 00 00 00 00\\
+&
+\textbf{Prof.\ Romain Rouvoy}\newline
+40, avenue Halley - Bât A\newline
+59650 Villeneuve d'Ascq, France\newline
+Phone: +33 0 00 00 00 00\newline
 \href{mailto:hidden-mail@domain.com}{hidden-mail@domain.com}
-\end{minipage} \\
-\\
-\begin{minipage}[t]{2.5in}
-\textbf{Prof.\ Thomas Ledoux}\\
-4 rue Alfred Kastler\\
-44307 Nantes, France\\
-Phone: +33 0 00 00 00 00\\
+\\ \noalign{\vspace{1.2em}}
+\textbf{Prof.\ Thomas Ledoux}\newline
+4 rue Alfred Kastler\newline
+44307 Nantes, France\newline
+Phone: +33 0 00 00 00 00\newline
 \href{mailto:hidden-mail@domain.com}{hidden-mail@domain.com}
-\end{minipage} &
+& &
 \end{tabular}
 
 \end{document}

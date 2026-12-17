@@ -32,7 +32,7 @@ markup:
       unsafe: true
 
 permalinks:
-  blog: "/articles/:slug.html"
+  blog: "/blog/:slug/"
 
 params:
   profileImage: "https://avatars.githubusercontent.com/u/44034432?v=4"

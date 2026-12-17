@@ -2,6 +2,8 @@
 title: "Distributed systems conferences"
 date: 2026-07-15
 summary: "Submission deadlines of distributed systems conferences, by month"
+aliases:
+  - "/articles/distributed-systems-conferences.html/index.html"
 ---
 
 Submission deadlines of distributed systems and related conferences, grouped by month. Deadlines are indicative and shift between editions — always check the official Call for Papers.

@@ -1,0 +1,29 @@
+# Co-supervision & co-mentoring entries for the CV "Co-Supervision & Co-Mentoring" section.
+# Fields:
+# - name:         student name (required)
+# - level:        phd | master | intern | other (groups the entries; default other)
+# - institution:  student's home institution
+# - period:       free text, e.g. "Jan. 2025 - Dec. 2025"
+# - share:        optional supervision share, e.g. "30%" (rendered as "30% supervision"; omitted when absent)
+# - papers:       list of bib_keys from publications.yaml; rendered as [n] references to the publication list
+# - topic:        one-line topic (italic)
+# - description:  optional short description of the work done together
+#
+# TODO fields are placeholders to complete.
+
+students:
+  - name: "Maxime Agusti"
+    level: "phd"
+    institution: "Inria, Lyon"
+    period: "Jan. 2025 - Apr. 2025"
+    papers: ["eurosys26"]
+    topic: "Inferring GPU power consumption in black-box cloud settings"
+    description: "Informal co-supervision (CIFRE PhD with OVHcloud, advised by L. Lefèvre, E. Caron and A.-C. Orgerie). Problem definition and model design, guidance on experiments on OVHcloud water-cooled GPU servers, and paper writing. Accepted at EuroSys'26."
+
+  - name: "Pablo Leboulanger"
+    level: "phd"
+    institution: "IRISA, Rennes"
+    period: "Sept. 2026 - Dec. 2026"
+    papers: []
+    topic: "Impact of the evolution of IaaS orchestration (VM catalogs) on environmental metrics"
+    description: "Informal co-supervision (PhD advised by A.-C. Orgerie). Follow-up of our CCGrid'26 study on the evolution of VM sizes in IaaS platforms. I initiated the problem, supervised the data analysis, and contributed to the simulator and the writing. Submitted to CCGrid'27."

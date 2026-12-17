@@ -531,3 +531,53 @@ a:visited {
     .tl-card.tl-left::before { left: -16px; right: auto; }
     .tl-card.tl-left .tl-detail { margin-left: 0; }
 }
+/* Bad stats page */
+.bad-stats table {
+    border-collapse: collapse;
+    margin-bottom: 1.5em;
+}
+.bad-stats th,
+.bad-stats td {
+    padding: 0.25em 1em 0.25em 0;
+    text-align: left;
+}
+.bad-stats th {
+    border-bottom: 1px solid var(--grey);
+}
+.bad-stats td:not(:first-child),
+.bad-stats th:not(:first-child) {
+    text-align: right;
+}
+
+/* Travel page */
+#travel-map {
+    height: 560px;
+    max-height: 75vh;
+    border-radius: 8px;
+    margin: 1em 0;
+}
+.travel-legend {
+    font-size: 0.9em;
+}
+.travel-swatch {
+    display: inline-block;
+    width: 0.9em;
+    height: 0.9em;
+    margin: 0 0.3em 0 0.8em;
+    border-radius: 50%;
+    vertical-align: middle;
+}
+.travel-swatch:first-child { margin-left: 0; }
+.travel-work { background: #e10600; border: 1px solid #7a0012; }
+.travel-personal { background: #f5c400; border: 1px solid #8a6d00; }
+.travel-lived { background: #2f74d0; border: 1px solid #123a73; }
+/* doubled class: Leaflet's own CSS is loaded after this file and sets nowrap */
+.leaflet-tooltip.travel-tooltip {
+    width: max-content;
+    max-width: 22em;
+    white-space: normal;
+}
+.travel-tooltip .travel-date {
+    color: #666;
+    font-style: italic;
+}

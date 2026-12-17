@@ -51,7 +51,7 @@ Then open http://localhost:1313 .
    Your content here. You can use **Markdown** or raw HTML.
    ```
 
-3. Rebuild with `hugo --minify`. The post will appear on the blog list and at `/articles/<filename-without-ext>.html` (e.g. `/articles/2025-02-19_my-post.html`).
+3. Rebuild with `hugo --minify`. The post will appear on the blog list and at `/blog/<slug>/`, where the slug is the post title in URL form (e.g. a post titled "Distributed systems conferences" is at `/blog/distributed-systems-conferences/`). Posts published before the move from `/articles/<slug>.html/` keep that old URL as a redirect via `aliases` in their front matter.
 
 **Dashboard-style post:** To attach the environmental impact dashboard script to a post, name the file `dashboard.md` (or duplicate the conditional in `layouts/blog/single.html` for another filename).
 
@@ -154,7 +154,7 @@ Then run `hugo --minify`. The home page shows selected entries (max 5 per catego
 
 ### Adding or editing awards
 
-All awards and distinctions live in **`data/awards.yaml`**. They render in the generated LaTeX CV (`Distinctions` section), on the `/timeline/` page (green "Awards" lane), and in the RSS feed.
+All awards and distinctions live in **`data/awards.yaml`**. They render in the generated LaTeX CV (`Awards` section), on the `/blog/timeline/` page (green "Awards" lane), and in the RSS feed.
 
 - **Fields:** `title`, `venue`, `year` (required). Optional `url` (link on the venue), `program` + `program_url` (extra text in parentheses, e.g. a fellowship program), `display_year: true` (renders `(<year>)` after the venue), `description` (text after the em dash), `month_num` (1-12, timeline/RSS dating). Order in the CV follows the file order.
 - Example:
@@ -173,11 +173,12 @@ Then run `python3 scripts/generate_cv.py` for the CV and `hugo --minify` for the
 
 ### LaTeX CV (PDF)
 
-A LaTeX CV is generated from the same data and served at **`/cv/cv.pdf`** (and sources at `/cv/cv.tex`, `/cv/cv.bib`). The generator script **`scripts/generate_cv.py`** reads `data/publications.yaml`, `data/interviews.yaml`, `data/service.yaml`, `data/talks.yaml`, `data/artifacts.yaml`, and `data/awards.yaml`, then fills the skeleton **`latex/cv_skeleton.tex`** and writes **`latex/cv.bib`** and **`latex/cv.tex`**. CI builds the PDF and copies it (with the generated `.tex` and `.bib`) into `public/cv/` on deploy.
+A LaTeX CV is generated from the same data and served at **`/cv/cv.pdf`** (and sources at `/cv/cv.tex`, `/cv/cv.bib`). The generator script **`scripts/generate_cv.py`** reads `data/publications.yaml`, `data/interviews.yaml`, `data/service.yaml`, `data/talks.yaml`, `data/artifacts.yaml`, `data/awards.yaml`, and `data/supervision.yaml`, then fills the skeleton **`latex/cv_skeleton.tex`** and writes **`latex/cv.tex`** (plus **`latex/cv.bib`**, published as a bibliography; the PDF itself no longer uses BibTeX). The layout uses the [Awesome-CV](https://github.com/posquit0/Awesome-CV) template, vendored as `latex/awesome-cv-pj.cls` (LPPL, see its header for local changes). The skeleton overrides its fonts (Latin Modern, as in the former moderncv CV) and its header (`\makeheader`). CI builds the PDF and copies it (with the generated `.tex` and `.bib`) into `public/cv/` on deploy.
 
-- **To regenerate locally:** `pip install -r scripts/requirements.txt` then `python3 scripts/generate_cv.py`. Build with `cd latex && pdflatex cv.tex && bibtex cv && pdflatex cv.tex && pdflatex cv.tex`. Run tests: `pytest scripts/test_generate_cv.py -v`.
-- **Publications:** Use `bib_key`, `entry_type` (`journal` or `conference`), `section_cv` (`main` or `workshop`), and optional `doi`, `pages`, `publisher` (default IEEE) in `data/publications.yaml`; order in the CV follows the file order. Theses use optional `thesis_type` (`phd` or `masters`) for the bib entry type.
-- **Service:** `sub_reviewing: true` is an informational flag only (not rendered on the site or in the CV; sub-reviewing entries get their own "Journal - Sub-reviewer" category via `role_group`).
+- **To regenerate locally:** `pip install -r scripts/requirements.txt` then `python3 scripts/generate_cv.py`. Build with `cd latex && latexmk -lualatex cv.tex` (LuaLaTeX is required by the template). Run tests: `pytest scripts/test_generate_cv.py -v`.
+- **Publications:** Use `bib_key`, `entry_type` (`journal` or `conference`), `section_cv` (`main` or `workshop`), and optional `doi`, `pages`, `publisher` (default IEEE) in `data/publications.yaml`; order in the CV follows the file order. Theses use optional `thesis_type` (`phd` or `masters`) for the bib entry type. In the CV, papers are grouped as journals (J1…), conferences (C1…), workshops (W1…) and theses (T1…), each followed by clickable DOI / HAL / code links built from `doi` and `links`. Work-experience text in the skeleton can cite a paper with `\ref{pub:<bib_key>}`, which prints its label (e.g. C3).
+- **Co-supervision:** `data/supervision.yaml` lists students (`name`, `level`: phd | master | intern | other, `institution`, `period`, `share`, `papers` as bib_keys, `topic`, `description`), rendered in the *Co-Supervision & Co-Mentoring* section grouped by level.
+- **Service:** in the CV, entries are shown as three dated lists, most recent first: *Committees* (conference `pc_member`, `pc_chair`, `artifact_pc_member`, `artifact_chair`, `general_chair`), *Reviewing* (`reviewer`, `sub_reviewer`, `editor`; shown as "Conference reviewer", "Journal reviewer" or "Sub-reviewer") and *Organization*. The role shown is `role_prefix` if set, else `role_type`; for organization entries a `note` such as "session chair" is used as the role. With `years`, the latest year is the date and the others are listed as "(also …)". `sub_reviewing: true` is an informational flag only (the website groups sub-reviewing entries via `role_group`).
 - **Interviews:** `data/interviews.yaml` (each entry: `bib_key`, `title`, `authors`, `year`, optional `note` for URL or text).
 - **Artifacts:** `data/artifacts.yaml` (each entry: `name`, `family`, `audience`, `evolution`, `duration`, `contribution`, `url`, `description`).
 
@@ -209,7 +210,9 @@ A LaTeX CV is generated from the same data and served at **`/cv/cv.pdf`** (and s
 | `data/service.yaml` | Single source for service (flat `entries:` list); `displayed_on_site: false` hides entry on site but keeps it in CV |
 | `data/interviews.yaml` | Interviews (for CV bib and outreach section) |
 | `data/artifacts.yaml` | Research artifacts (for CV “Research artifacts” section) |
-| `data/awards.yaml` | Awards and distinctions (CV “Distinctions” section, `/timeline/`, RSS feed) |
+| `data/awards.yaml` | Awards and distinctions (CV “Distinctions” section, `/blog/timeline/`, RSS feed) |
+| `data/reject.yaml` | Submission history for the `/blog/bad-stats/` page: one entry per paper (`paper` id, optional `accepted_as` bib_key, `rejections` list of `{ venue, year }`, year optional). Acceptances are counted from `data/publications.yaml`; a build warning flags an `accepted_as` that is not a known bib_key. Rendered by the `reject-stats` shortcode (totals, acceptance rate, per year, per venue) |
+| `content/blog/bad-stats.md` | “Reject stats and other important metrics” page: Erdős and Turing numbers, Ha-index (`ha-index` shortcode, from height) and rejection stats |
 | `latex/cv_skeleton.tex` | LaTeX CV template with placeholders; filled by `scripts/generate_cv.py` |
 | `scripts/generate_cv.py` | Generates `latex/cv.tex` and `latex/cv.bib` from data/*.yaml |
 | `scripts/test_generate_cv.py` | Pytest tests for the CV generator |

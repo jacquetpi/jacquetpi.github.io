@@ -24,6 +24,7 @@ papers:
     entry_type: "conference"
     section_cv: "main"
     ranking: "19.2%"
+    doi: "10.1109/SC51908.2026.00079"
     selected: true
     links:
       - label: "[Paper]"
